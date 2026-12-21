@@ -45,6 +45,13 @@ main{width:100%;max-width:1230px;padding:32px 38px 55px;margin:auto}.topline{dis
    </form>
   </header>
   <div class="row" style="margin-top:12px"><button class="btn secondary small" id="mobileInstall" hidden>Instalar aplicación</button><button class="btn secondary small" id="installHelp">Cómo instalar en el móvil</button></div>
+  <article class="card" style="margin-top:14px">
+    <h3>Solicitar ubicación voluntaria</h3>
+    <p>Envía un enlace por WhatsApp, SMS u otro medio. La persona deberá abrirlo, autorizar la geolocalización y elegir si te envía su posición. No se localiza el teléfono por el número ni se rastrea en segundo plano.</p>
+    <div class="actions"><button type="button" class="btn" id="requestLocation">Compartir solicitud</button><button type="button" class="btn secondary" id="copyLocationRequest">Copiar enlace</button><a class="btn secondary" href="./ubicacion.html">Compartir mi ubicación</a></div>
+    <input class="field" id="locationRequestLink" readonly hidden aria-label="Enlace para solicitar ubicación" style="margin-top:12px">
+    <p class="tiny">El enlace no contiene el número consultado ni recibe datos automáticamente. Pide a la otra persona que te devuelva el enlace del mapa en el mismo chat.</p>
+  </article>
   <div id="installInstructions" class="card" style="margin-top:9px" hidden><h3>Instalar en el móvil</h3><p>En iPhone abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». En Android abre Chrome y, en el menú, elige «Instalar aplicación» o «Añadir a pantalla de inicio».</p></div>
   <div id="welcome">
    <div class="quick">
@@ -133,7 +140,7 @@ main{width:100%;max-width:1230px;padding:32px 38px 55px;margin:auto}.topline{dis
   </div>
   <div class="warn-box" style="margin-top:15px">La aplicación orienta, no certifica que un número sea legítimo o fraudulento. Los informes externos pueden contener errores o comentarios sin verificar.</div>
  </section>
- <footer class="footer">Quién me llama · v3.0 · Sin suscripción obligatoria. Los resultados dependen de la numeración, tus observaciones y las fuentes consultadas. <a href="../">Instalaciones Eléctricas Vifer</a>.</footer>
+ <footer class="footer">Quién me llama · v3.1 · Sin suscripción obligatoria. Los resultados dependen de la numeración, tus observaciones y las fuentes consultadas. <a href="../">Instalaciones Eléctricas Vifer</a>.</footer>
 </main>
 </div>
 <nav class="mobile-nav" aria-label="Navegación móvil"><button class="active" data-page="search"><span class="ico">⌕</span>Consultar</button><button data-page="history"><span class="ico">▤</span>Actividad</button><button data-page="guide"><span class="ico">⊛</span>Ayuda</button></nav>
@@ -315,6 +322,12 @@ async function installApp(){if(installPrompt){await installPrompt.prompt();insta
 $('install').onclick=installApp;$('mobileInstall').onclick=installApp;
 $('installHelp').onclick=()=>{$('installInstructions').hidden=!$('installInstructions').hidden;};
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const locationRequestURL=new URL('./ubicacion.html',location.href).href;
+const locationRequestMessage='¿Quieres compartir voluntariamente tu ubicación actual conmigo? Abre este enlace, revisa tu posición y, solo si estás de acuerdo, envíame el enlace del mapa por este chat.';
+$('locationRequestLink').value=locationRequestURL;
+async function copyLocationRequest(){try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(locationRequestURL);toast('Enlace copiado. Envíalo a la persona que quieras pedir su ubicación.');}catch{$('locationRequestLink').hidden=false;$('locationRequestLink').focus();$('locationRequestLink').select();toast('Copia el enlace del campo y envíalo por el medio que elijas.');}}
+$('copyLocationRequest').onclick=copyLocationRequest;
+$('requestLocation').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Solicitud voluntaria de ubicación',text:locationRequestMessage,url:locationRequestURL});return;}catch(e){if(e?.name==='AbortError')return;}}await copyLocationRequest();};
 load();renderHistory();
 </script>
 </body>

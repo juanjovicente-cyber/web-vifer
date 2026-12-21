@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#142d34"><title>Compartir ubicación voluntaria | Quién me llama</title>
+<link rel="icon" href="./icon-192.png"><style>
+:root{color-scheme:light;--green:#006f66;--ink:#172e32;--muted:#607478;--line:#dce7e2;--pale:#e7f4ef}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f4f7f5;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}main{width:min(100%,660px);margin:0 auto;padding:24px 16px 48px}header{margin-bottom:20px;display:flex;align-items:center;gap:12px;font-weight:800}.brand{display:grid;place-items:center;background:#142d34;color:#b9f1d8;width:45px;height:45px;border-radius:13px;font-size:23px}header small{display:block;color:var(--muted);font-size:12px;font-weight:600}.hero{background:#19423f;color:white;padding:25px;border-radius:22px;margin-bottom:15px}.hero h1{font-size:clamp(28px,6vw,36px);line-height:1.15;letter-spacing:-.7px;margin:0 0 12px}.hero p{margin:0;color:#d3e6df}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px;box-shadow:0 12px 40px #183c3210}h2{font-size:20px;margin:0 0 10px}p{margin:9px 0}.muted{color:var(--muted);font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border:0;border-radius:11px;background:var(--green);font:inherit;font-weight:700;color:white;text-decoration:none;cursor:pointer;text-align:center}.secondary{background:#e7f4ef;color:#075b50}.btn:disabled{opacity:.5;cursor:not-allowed}.note{background:#fff5da;border:1px solid #f1e1af;color:#735419;border-radius:11px;padding:13px;font-size:14px}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.fact{background:#f4f7f5;border:1px solid var(--line);padding:12px;border-radius:12px;overflow-wrap:anywhere}.fact small{display:block;color:var(--muted)}.fact strong{display:block;font-size:18px}.field{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;color:var(--ink);resize:vertical}a{color:var(--green)}:focus-visible{outline:3px solid #21b7a4;outline-offset:3px}footer{margin-top:18px;font-size:13px;color:var(--muted)}@media(max-width:480px){.hero,.card{padding:18px}.actions .btn{width:100%}}
+</style></head>
+<body><main>
+<header><span class="brand" aria-hidden="true">◎</span><div>Quién me llama<small>Compartir ubicación voluntariamente</small></div></header>
+<section class="hero"><h1>¿Quieres compartir tu ubicación?</h1><p>Alguien te ha enviado este enlace para pedir tu posición. Tú decides si deseas compartirla y con quién.</p></section>
+<section class="card"><h2>Antes de continuar</h2><p>No necesitas instalar ninguna aplicación ni registrarte. Si pulsas el botón, el navegador solicitará permiso para obtener una ubicación puntual de <strong>tu propio dispositivo</strong>.</p><p>Tu posición no se envía al solicitante automáticamente. Podrás verla y decidir si la compartes en un segundo paso. Esta web no guarda las coordenadas ni realiza seguimiento en directo.</p>
+<div class="note">Comparte tu posición solo con alguien de confianza. Si no reconoces la solicitud, puedes cerrar esta página sin proporcionar ningún dato.</div>
+<div class="actions"><button type="button" class="btn" id="locate">Obtener mi ubicación</button><button type="button" class="btn secondary" id="decline">No compartir</button></div>
+<p id="status" role="status" aria-live="polite" class="muted"></p></section>
+<section class="card" id="result" hidden><h2>Revisa tu ubicación</h2><p class="muted">Solo tú ves estos datos de momento. La precisión depende de tu dispositivo, del navegador y de la señal.</p>
+<div class="facts"><div class="fact"><small>Latitud</small><strong id="latitude"></strong></div><div class="fact"><small>Longitud</small><strong id="longitude"></strong></div><div class="fact"><small>Precisión estimada</small><strong id="accuracy"></strong></div><div class="fact"><small>Hora de obtención</small><strong id="time"></strong></div></div>
+<p class="muted">Para enviarla al solicitante, selecciona el contacto o vuelve al chat desde el que recibiste el enlace.</p>
+<label for="shareText">Mensaje que puedes compartir</label><textarea class="field" id="shareText" rows="5" readonly></textarea>
+<div class="actions"><button class="btn" type="button" id="share">Compartir ubicación</button><button class="btn secondary" type="button" id="copy">Copiar mensaje</button><a class="btn secondary" id="map" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a><button type="button" class="btn secondary" id="cancel">Descartar ubicación</button></div>
+<p class="muted">Al compartir o abrir Google Maps, las coordenadas se entregan al contacto o servicio elegido. No puedes retirar un mensaje una vez que otra persona lo recibe.</p></section>
+<footer><a href="./">Volver a Quién me llama</a> · Instalaciones Eléctricas Vifer</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+let requestId=0;
+function clearLocation(){requestId++;$('result').hidden=true;$('locate').disabled=false;$('shareText').value='';$('map').removeAttribute('href');['latitude','longitude','accuracy','time'].forEach(id=>$(id).textContent='');}
+function stop(){clearLocation();$('status').textContent='Ubicación descartada en esta página. Si ya compartiste un mensaje, no puede retirarse desde aquí.';}
+$('decline').onclick=stop;$('cancel').onclick=stop;
+$('locate').onclick=()=>{
+ clearLocation();const id=requestId;
+ if(!window.isSecureContext||!navigator.geolocation){$('status').textContent='La ubicación no está disponible en este navegador. Abre el enlace HTTPS en Safari o Chrome y activa la ubicación.';return;}
+ $('locate').disabled=true;$('status').textContent='Esperando permiso y posición del dispositivo…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  if(id!==requestId)return;
+  const {latitude,longitude,accuracy}=pos.coords;
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude<-90||latitude>90||longitude<-180||longitude>180||!Number.isFinite(accuracy)||accuracy<0){clearLocation();$('status').textContent='No se ha podido obtener una posición válida.';return;}
+  const lat=latitude.toFixed(5),lon=longitude.toFixed(5);
+  const approx=Math.max(1,Math.ceil(accuracy))+' m';
+  const date=new Date(pos.timestamp).toLocaleString('es-ES');
+  const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lon);
+  $('latitude').textContent=lat;$('longitude').textContent=lon;$('accuracy').textContent=approx;$('time').textContent=date;
+  $('shareText').value='Comparto voluntariamente mi ubicación puntual.\nHora: '+date+'\nPrecisión estimada: '+approx+'\n'+url;
+  $('map').href=url;$('result').hidden=false;$('locate').disabled=false;$('status').textContent='Ubicación obtenida. No se ha enviado a nadie. Revisa y elige si deseas compartirla.';
+ },err=>{
+  if(id!==requestId)return;
+  clearLocation();
+  $('status').textContent=err.code===1?'Permiso denegado. No se ha compartido ninguna ubicación. Si cambias de opinión, revisa los permisos de tu navegador.':err.code===2?'No se pudo determinar tu ubicación. Comprueba que tienes activada la ubicación.':'La búsqueda de ubicación ha tardado demasiado. Inténtalo de nuevo si lo deseas.';
+ },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+};
+async function copyMessage(){if($('result').hidden||!$('shareText').value)return;try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText($('shareText').value);$('status').textContent='Mensaje copiado. Pégalo y envíalo al contacto que tú elijas.';}catch{$('shareText').focus();$('shareText').select();$('status').textContent='Selecciona y copia manualmente el mensaje.';}}
+$('copy').onclick=copyMessage;$('share').onclick=async()=>{const text=$('shareText').value;if($('result').hidden||!text)return;if(navigator.share){try{await navigator.share({title:'Mi ubicación voluntaria',text});$('status').textContent='Has cerrado el menú de compartir. Comprueba si el mensaje se ha enviado en la aplicación que elegiste.';return;}catch(e){if(e?.name==='AbortError'){return;}}}await copyMessage();};
+window.addEventListener('pagehide',clearLocation);
+</script></body></html>
