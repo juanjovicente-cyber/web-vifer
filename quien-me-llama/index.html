@@ -87,7 +87,11 @@ main{width:100%;max-width:1230px;padding:32px 38px 55px;margin:auto}.topline{dis
    <div class="section-title"><h2>Identidad y reputación</h2><p>Fuentes externas gratuitas</p></div>
    <div class="grid">
     <article class="card">
-     <h3>Identidad comercial</h3><p>Coincidencia exacta con un directorio de teléfonos públicos de empresas y servicios. Si no figura, contrasta una fuente oficial y registra el resultado.</p><div id="catalogAlert" class="warn-box" hidden></div>
+     <h3>Identidad comercial</h3><p>Coincidencia exacta con un directorio de teléfonos públicos de empresas y servicios. Si no figura, contrasta una fuente oficial y registra el resultado.</p><div id="catalogAlert" class="warn-box" hidden></div><div id="socialPanel" class="identity-view" style="display:block">
+<h3 style="margin-top:0">Redes sociales corporativas</h3><p id="socialDescription" class="tiny">Solo disponibles para empresas y entidades identificadas en el directorio oficial.</p>
+<div id="socialVerified" class="actions"></div><div id="socialSources" class="actions"></div>
+<details id="socialSearch" hidden><summary>Buscar presencia pública en otras redes</summary><p class="tiny">El buscador consulta páginas públicas por el nombre comercial, nunca por el número de teléfono. Los resultados pueden incluir perfiles no oficiales; comprueba los enlaces en la web de la entidad.</p><div id="socialSearchLinks" class="actions"></div></details>
+</div>
      <div class="identity-view"><div class="avatar" aria-hidden="true">⊙</div><div><div class="identity-name" id="identityName">Titular no identificado</div><div class="identity-meta" id="identityMeta">Pendiente de consulta en una fuente pública</div><a id="identitySource" class="tiny" target="_blank" rel="noopener noreferrer" hidden>Abrir fuente registrada ↗</a></div></div>
      <details id="identityDetails"><summary>Registrar coincidencia o empresa</summary><label class="label" for="nameInput">Nombre público de empresa o entidad</label><input class="field" id="nameInput" maxlength="100" placeholder="Ej. Empresa o servicio"><label class="label" for="businessLocation">Localidad comercial publicada (opcional)</label><input id="businessLocation" class="field" maxlength="100" placeholder="Ej. Bilbao"><label class="label" for="urlInput">Fuente pública (URL)</label><input class="field" id="urlInput" type="url" maxlength="500" placeholder="https://..."><label class="label" for="identityStatus">Comprobación</label><select class="field" id="identityStatus"><option value="candidate">Coincidencia pendiente de contrastar</option><option value="confirmed">He comprobado que la fuente oficial publica este teléfono</option></select><div class="actions"><button class="btn" id="saveIdentity">Guardar identidad</button><button class="btn secondary" id="clearIdentity">Quitar</button></div><p class="tiny">La fuente y su comprobación las introduces tú. No se afirma que la persona que llama sea realmente la entidad.</p></details>
     </article>
@@ -140,7 +144,7 @@ main{width:100%;max-width:1230px;padding:32px 38px 55px;margin:auto}.topline{dis
   </div>
   <div class="warn-box" style="margin-top:15px">La aplicación orienta, no certifica que un número sea legítimo o fraudulento. Los informes externos pueden contener errores o comentarios sin verificar.</div>
  </section>
- <footer class="footer">Quién me llama · v3.1 · Sin suscripción obligatoria. Los resultados dependen de la numeración, tus observaciones y las fuentes consultadas. <a href="../">Instalaciones Eléctricas Vifer</a>.</footer>
+ <footer class="footer">Quién me llama · v3.2 · Sin suscripción obligatoria. Los resultados dependen de la numeración, tus observaciones y las fuentes consultadas. <a href="../">Instalaciones Eléctricas Vifer</a>.</footer>
 </main>
 </div>
 <nav class="mobile-nav" aria-label="Navegación móvil"><button class="active" data-page="search"><span class="ico">⌕</span>Consultar</button><button data-page="history"><span class="ico">▤</span>Actividad</button><button data-page="guide"><span class="ico">⊛</span>Ayuda</button></nav>
@@ -260,8 +264,33 @@ function renderReport(){const c=current,e=getEntry();if(!c||!e)return;
  $('tag').value=e.tag;$('note').value=e.note;FLAGS.forEach(([id])=>{$('flag-'+id).checked=e.flags.includes(id)});
  renderIdentity();renderOperator();renderReputation();renderRisk();
 }
+// Canales publicados en páginas oficiales de las empresas; no se consultan perfiles personales.
+const CORPORATE_SOCIAL={
+ 'Correos':{sources:[['Canales de atención oficiales','https://www.correos.es/es/es/atencion-al-cliente/tu-consulta-tu-reclamacion/tratamiento-consultas-reclamaciones']],profiles:[['Facebook','https://www.facebook.com/correos.es/'],['X · CorreosAtiende','https://x.com/CorreosAtiende'],['Instagram','https://www.instagram.com/correos/']]},
+ 'Endesa':{sources:[['Canales de atención oficiales','https://www.endesa.com/es/te-ayudamos/contactanos/hogares']],profiles:[['X · EndesaClientes','https://x.com/EndesaClientes'],['Facebook · EndesaClientes','https://facebook.com/EndesaClientes']]},
+ 'BBVA':{sources:[['Documento oficial de BBVA','https://www.bbva.es/content/dam/public-web/bbvaes/documents/personas/productos/tarjetas/bases-legales/sorteo-tarjetas-personalizadas/sorteo-ola-de-calor.pdf']],profiles:[['Instagram','https://www.instagram.com/bbva_espana/'],['TikTok','https://www.tiktok.com/@bbvaenespana']]},
+ 'Banco Santander':{sources:[['Directorio oficial de redes','https://www.bancosantander.es/particulares/banca-online/redes-sociales']],profiles:[]},
+ 'Iberdrola':{sources:[['Directorio oficial de redes','https://www.iberdrola.com/sala-comunicacion/redes-sociales']],profiles:[['Instagram','https://www.instagram.com/iberdrola/'],['Instagram · Clientes','https://www.instagram.com/iberdrolaclientes/']]},
+ 'Repsol':{sources:[['Documento oficial de Repsol','https://www.repsol.com/content/dam/repsol-corporate/es/promociones/bbll/bbll-sorteo-evento-giras.pdf']],profiles:[['Instagram','https://www.instagram.com/repsol/']]},
+ 'INCIBE':{sources:[['Canales oficiales INCIBE','https://www.incibe.es/linea-de-ayuda-en-ciberseguridad']],profiles:[]},
+ 'Movistar':{sources:[['Comunidad Movistar','https://comunidad.movistar.es/blog/Noticias/conoce-nuestros-perfiles-sociales-movistar-y-blog-con-tu-negocio-para-pymes/2811304']],profiles:[]}
+};
+const CORPORATE_NETWORKS=[['Facebook','facebook.com'],['Instagram','instagram.com'],['LinkedIn (empresas)','linkedin.com/company'],['X','x.com'],['YouTube','youtube.com'],['TikTok','tiktok.com'],['Threads','threads.com'],['Pinterest','pinterest.com']];
+function socialLink(label,url){const a=make('a',label+' ↗','btn small secondary');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function renderCorporateSocial(p){
+ const desc=$('socialDescription'),profiles=$('socialVerified'),sources=$('socialSources'),search=$('socialSearch'),links=$('socialSearchLinks');
+ profiles.replaceChildren();sources.replaceChildren();links.replaceChildren();search.hidden=!p;search.open=false;
+ if(!p){desc.textContent='Sin coincidencia comercial verificada. No se buscan perfiles personales por número de teléfono.';return;}
+ const data=CORPORATE_SOCIAL[p.name];
+ desc.textContent=data?.profiles.length?'Canales publicados por '+p.name+' en sus fuentes oficiales. No prueban el origen de la llamada.':'Consulta la web oficial de '+p.name+' o busca sus canales corporativos públicos.';
+ for(const [name,url] of data?.profiles||[])profiles.append(socialLink(name,url));
+ for(const [name,url] of data?.sources||[])sources.append(socialLink(name,url));
+ sources.append(socialLink('Web oficial de la entidad',p.url));
+ for(const [name,domain] of CORPORATE_NETWORKS){const q='site:'+domain+' "'+p.name+'" perfil oficial empresa';links.append(socialLink(name,'https://www.google.com/search?q='+encodeURIComponent(q)));}
+}
 function renderIdentity(){
  const e=getEntry(),i=e?.identity,p=PUBLIC_CONTACTS[current.key],w=OFFICIAL_WARNINGS[current.key];
+ renderCorporateSocial(p);
  $('identityName').textContent=p?p.name:i?i.name:'Sin coincidencia en el directorio';
  $('identityMeta').textContent=p?p.service+(p.place?' · '+p.place:'')+' · Fuente oficial, revisada 21/12/2026. No acredita quién llama.':i?(i.status==='confirmed'?'Fuente oficial comprobada por ti':'Coincidencia no confirmada')+(i.location?' · '+i.location:''):'Directorio limitado: la ausencia de coincidencias no demuestra que sea un número privado o spam.';
  $('identitySource').hidden=!(p?.url||i?.url);if(p?.url||i?.url)$('identitySource').href=p?.url||i.url;
