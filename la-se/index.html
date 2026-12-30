@@ -38,7 +38,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 </style>
 <main id="setup">
 <div class="hero"><div><h1>¡La sé!</h1><p>Escucha la canción, pulsa antes que nadie y di cuál es.</p></div><div id="heroDeck"></div></div>
-<h2>Quién juega en este móvil</h2><div class="pl" id="players"></div><button class="btn soft" id="addP" style="margin-top:8px">Añadir jugador</button>
+<div id="localPlayers"><h2>Quién juega en este móvil</h2><div class="pl" id="players"></div><button class="btn soft" id="addP" style="margin-top:8px">Añadir jugador</button></div>
 <style>#grp{background:var(--red);color:#fff;border-radius:20px;padding:16px;margin-top:20px}#grp h2{margin:0 0 6px}#grp p{margin:0 0 12px}#grp .btn.soft{color:var(--ink)}
 .room{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}.room svg{width:132px;height:132px;background:#fff;border-radius:12px;display:block}.room b{display:block;font:400 clamp(38px,12vw,60px)/1 "Lilita One",Rubik,sans-serif;letter-spacing:.08em}
 #grp input,#join input{min-height:48px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:var(--ink);font-weight:700;width:100%}#grp ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#grp li{background:#0003;border-radius:12px;padding:8px 12px;font-weight:700}</style>
@@ -47,8 +47,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 <div id="cats"><h2>Canciones</h2><div class="row" id="catRow"></div></div>
 <div id="humBox"><label for="mine">Añadid vuestras canciones, una por línea</label><textarea id="mine" rows="3" placeholder="Título – Cantante"></textarea></div>
 <style>#ownList{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow-y:auto}#ownList li{display:flex;gap:6px;margin-bottom:6px}#ownList input{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--paper);padding:0 12px;font-weight:500}#ownList button{width:44px;border:0;background:none;font-size:22px}.up{position:relative;display:inline-flex!important;align-items:center}.up input{position:absolute;inset:0;opacity:0;width:100%}.up:focus-within{outline:3px solid var(--ink);outline-offset:3px}</style>
-<div id="fileBox"><label class="btn soft up">Añadir canciones de este móvil<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple></label><p class="note" id="fileInfo" role="status"></p><ul id="ownList"></ul></div>
+<div id="fileBox"><label class="btn soft up">Añadir archivos de audio propios<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple></label><p class="note" id="ownPrivacy">Sin vídeo: durante la escucha solo aparece el tocadiscos, no el título.</p><p class="note" id="fileInfo" role="status"></p><ul id="ownList"></ul></div>
 <p class="note" id="autoNote">Las canciones cambian solas y, si nadie pulsa, suena otro trozo. Con internet salen grabaciones reales de clásicos y canciones tradicionales. Si añades canciones tuyas, saldrán primero.</p>
+<div id="ytBox"><p class="note"><strong>Modo anfitrión:</strong> el reproductor oficial de YouTube queda únicamente en el dispositivo que crea el grupo. Colocadlo fuera de la vista de los jugadores, con el vídeo visible para el anfitrión. Los demás escanean el QR y juegan desde sus móviles sin vídeo ni título durante la escucha. Para jugar en una sola pantalla sin vídeo, elige «Vuestra música».</p><h2>Qué lista</h2><div class="pick" id="lists"></div><div id="linkBox"><label for="ylink">Enlace de una lista de YouTube</label><input id="ylink" style="width:100%;min-height:48px;border:0;border-radius:14px;background:var(--paper);padding:0 14px" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…"></div></div>
 <p class="note" id="webNote">Son grabaciones libres de clásicos y canciones tradicionales, no éxitos actuales. Si no hay conexión, suena la melodía del juego.</p>
 <p class="note" id="djNote">Poned una lista en modo aleatorio en vuestra app de música, mejor en otro móvil o altavoz. Quien pulsa dice la canción y lo comprobáis en esa app.</p>
 <div id="ansBox"><h2>Cómo se responde</h2><div class="pick" id="answers"></div></div>
@@ -65,7 +66,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 #stage .row{justify-content:center}.verse{font:400 clamp(22px,6.4vw,34px)/1.2 "Lilita One",Rubik,sans-serif;background:var(--paper);padding:16px 18px;border-radius:18px;max-width:620px}
 .w{animation:pop .35s both}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
 .four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:640px}.four button{min-height:60px;border:0;border-radius:14px;background:var(--paper);font-weight:700;padding:8px 10px;line-height:1.2}
-.time{width:100%;max-width:640px;height:10px;border-radius:9px;background:#0002;overflow:hidden}.time i{display:block;height:100%;background:var(--red);transform-origin:left;animation:t linear both}@keyframes t{to{transform:scaleX(0)}}
+#game.yt-host #buzz{display:none}#game.yt-host #stage{min-height:180px;flex:1 0 auto}#hostNote{margin:4px 0 8px;text-align:center;font-size:14px;font-weight:700}#yt{flex:none;min-width:200px;width:min(100%,480px);height:clamp(200px,31vh,270px);margin:0 auto 6px}#yt iframe{width:100%;height:100%;border:0;display:block;border-radius:0}.time{width:100%;max-width:640px;height:10px;border-radius:9px;background:#0002;overflow:hidden}.time i{display:block;height:100%;background:var(--red);transform-origin:left;animation:t linear both}@keyframes t{to{transform:scaleX(0)}}
 #buzz{flex:1 1 34%;min-height:190px;display:grid;gap:8px;padding-top:8px}
 .bz{position:relative;border:0;border-radius:24px;background:var(--c);color:var(--t);box-shadow:inset 0 -9px 0 #0003,inset 0 6px 0 #fff5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px 12px;overflow:hidden}
 .bz svg{height:44%;max-height:84px;min-height:26px}.bz b{font:400 clamp(17px,5vw,26px)/1.1 "Lilita One",Rubik,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bz span{font-weight:700;font-size:15px}
@@ -73,7 +74,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}#fx i{position:absolute;top:-20px;width:11px;height:17px;animation:fall 2.4s ease-in both}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 @media(orientation:landscape) and (max-height:520px){#game{height:auto;min-height:100%}}
 </style>
-<main id="game" hidden><div class="top"><span id="count"></span><button id="quit">Terminar partida</button></div><section id="stage" aria-live="polite"></section><section id="buzz" aria-label="Pulsadores"></section></main>
+<main id="game" hidden><div class="top"><span id="count"></span><button id="quit">Terminar partida</button></div><p id="hostNote" hidden>Pantalla del anfitrión · Los jugadores usan sus móviles</p><div id="yt" hidden><div id="ytp"></div></div><section id="stage" aria-live="polite"></section><section id="buzz" aria-label="Pulsadores"></section></main>
 
 <style>
 #end{max-width:640px;margin:auto;padding:24px 16px;text-align:center}#end h1{font-size:clamp(38px,11vw,64px);margin:14px 0 22px}#end>svg{width:150px}
@@ -91,10 +92,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const COL=[['#e23a2e','#fff'],['#1769c2','#fff'],['#17804f','#fff'],['#f47fb0','#2b1230'],['#7a3fb0','#fff'],['#fff6dc','#2b1230'],['#0f8c96','#fff'],['#8a4a22','#fff']];
-const MODES=[['auto','Automático','Trocitos de canciones de verdad, sin tocar nada'],['mix','Sorpresa','Ritmo, melodía o letra, al azar'],['r','Ritmo','Solo palmadas: 3 puntos'],['m','Melodía','La música sin letra: 2 puntos'],['l','Letra','Un trozo de letra o una pista: 1 punto'],['hum','Tararear','Uno ve un éxito y lo tararea'],['exi','Éxitos con pistas','Tres pistas habladas de éxitos conocidos, sin música'],['web','Grabaciones reales','Al azar de Wikimedia Commons, gratis y con internet'],['own','Vuestra música','Con canciones de este móvil'],['dj','Con otra app','Ponéis Spotify o YouTube al azar y aquí pulsáis']];
+const MODES=[['auto','Automático','Trocitos de canciones de verdad, sin tocar nada'],['yt','Éxitos de YouTube','Canciones actuales al azar. Para jugar en grupo'],['mix','Sorpresa','Ritmo, melodía o letra, al azar'],['r','Ritmo','Solo palmadas: 3 puntos'],['m','Melodía','La música sin letra: 2 puntos'],['l','Letra','Un trozo de letra o una pista: 1 punto'],['hum','Tararear','Uno ve un éxito y lo tararea'],['exi','Éxitos con pistas','Tres pistas habladas de éxitos conocidos, sin música'],['web','Grabaciones reales','Al azar de Wikimedia Commons, gratis y con internet'],['own','Vuestra música','Solo audio de este móvil, sin vídeo ni título durante la escucha'],['dj','Con otra app','Ponéis Spotify o YouTube al azar y aquí pulsáis']];
 const CATS=[['inf','Infantiles'],['nav','Navidad'],['cla','Clásica'],['pop','Populares']];
+const LISTS=[['PL4fGSI1pDJn6sMPCoD7PdSlEgyUylgxuT','Lo más escuchado ahora','Top 100 de España, según YouTube'],['PLSYbV1H4VkCdMr2XAwBKRDJq9ss5vInri','Pop español','De los 80 a los 2000'],['PLiomXdAuOA97Zp_9xVxdfDmAma4XTY3uc','Los 80 y los 90','Pop español'],['PLiomXdAuOA95PUNjH1AeZ3Job59gul9uw','Los 2000','Pop español'],['mia','Otra lista','Con el enlace que quieras']];
+const judge=()=>S.mode=='dj'||(S.mode=='yt'&&S.ans!='4');
+const isDj=()=>S.mode=='dj'||S.mode=='yt';
 const PTS={r:3,m:2,l:1,h1:3,h2:2,h3:1},MORE={r:'m',m:'l',o:'o2',h1:'h2',h2:'h3'};
-let S={names:['Mamá','Papá','Peque'],mode:'auto',cats:['inf','nav','cla','pop'],ans:'4',n:10,mine:''},own=[],G=null,seen=[],R=[],room='',peer=null;
+let S={names:['Mamá','Papá','Peque'],mode:'auto',cats:['inf','nav','cla','pop'],ans:'4',n:10,mine:'',list:'PL4fGSI1pDJn6sMPCoD7PdSlEgyUylgxuT',link:''},own=[],G=null,seen=[],R=[],room='',peer=null;
 try{S={...S,...JSON.parse(localStorage.getItem('lase')||'{}')};if(!S.v2){S.mode='auto';S.v2=1}seen=JSON.parse(localStorage.getItem('lase-vistas')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('lase',JSON.stringify(S));localStorage.setItem('lase-vistas',JSON.stringify(seen.slice(-40)))}catch(e){}};
 const face=(i,bg)=>{const e=i%4,m=['M32 62q18 16 36 0','M34 60h32q-4 18-16 18t-16-18z','M36 66q14 -8 28 0','M42 66a8 9 0 1 0 16 0a8 9 0 1 0-16 0'][e];return `<svg viewBox="10 14 80 72" aria-hidden="true">${bg?`<circle cx="50" cy="50" r="35" fill="${COL[i][0]}"/>`:''}<ellipse cx="35" cy="40" rx="10" ry="13" fill="#fff" stroke="#2b1230" stroke-width="2"/><ellipse cx="65" cy="40" rx="10" ry="13" fill="#fff" stroke="#2b1230" stroke-width="2"/><circle cx="${e%2?38:35}" cy="42" r="5" fill="#2b1230"/><circle cx="${e%2?68:65}" cy="42" r="5" fill="#2b1230"/><path d="${m}" fill="${e%2?'#2b1230':'none'}" stroke="${bg?COL[i][1]:'currentColor'}" stroke-width="4" stroke-linecap="round"/></svg>`};
@@ -102,12 +106,13 @@ const deck=on=>`<svg class="deck ${on?'spin':''}" viewBox="0 0 230 210" aria-hid
 
 /* --- sonido --- */
 let ac,bus,noise;const player=new Audio();
+function anonymousMedia(){try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'¡La sé!',artist:'Adivina la canción'})}catch(e){}}
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new A();noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume().catch(()=>{})}
 const freq=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n),s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0);return 440*2**((s+12*(+m[3]+1)-69)/12)};
 const parse=t=>t.trim().split(/\s+/).map(x=>{const [n,d]=x.split(':');return [n,d?+d:1]});
 function tone(f,t,d,out,v=.3,type='triangle'){const g=ac.createGain();g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.45,t+Math.max(.05,d*.6));g.gain.linearRampToValueAtTime(0,t+d);for(const [k,a,ty] of [[1,1,type],[2,.22,'sine'],[4,.08,'sine']]){const o=ac.createOscillator(),q=ac.createGain();o.type=ty;o.frequency.value=f*k;q.gain.value=a;o.connect(q).connect(g);o.start(t);o.stop(t+d+.02)}}
 function clap(t,out,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.18);tone(190,t,.09,out,v*.35,'sine')}
-function hush(){if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(0);b.gain.value=0;setTimeout(()=>b.disconnect(),50)}player.pause();if(window.speechSynthesis)speechSynthesis.cancel()}
+function hush(){if(typeof Y!='undefined'&&Y&&Y.pauseVideo&&S.mode=='yt')Y.pauseVideo();if(bus){const b=bus;bus=null;b.gain.cancelScheduledValues(0);b.gain.value=0;setTimeout(()=>b.disconnect(),50)}player.pause();if(window.speechSynthesis)speechSynthesis.cancel()}
 function playSong(s,kind){hush();wake();if(!ac)return 0;bus=ac.createGain();bus.connect(ac.destination);const b=60/s.bpm;let t=ac.currentTime+.15;const t0=t;for(const [n,d] of parse(s.n)){if(n!='R')kind=='r'?clap(t,bus,d>=1?.9:.6):tone(freq(n),t,Math.max(.12,d*b*.95),bus);t+=d*b}return t-t0}
 function jingle(ns,step=.11){wake();if(!ac)return;ns.forEach((n,i)=>tone(freq(n),ac.currentTime+.02+i*step,step*1.9,ac.destination,.25,'square'))}
 
@@ -117,13 +122,14 @@ function setup(){
  save();$('msg').textContent='';
  $('players').innerHTML=S.names.map((n,i)=>`<div>${face(i,1)}<input id="p${i}" maxlength="14" aria-label="Jugador ${i+1}" value="${esc(n)}">${S.names.length>(room?1:2)?`<button data-x="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:''}</div>`).join('');
  $('addP').hidden=S.names.length+R.length>7;
- opts('modes',MODES,k=>S.mode==k,k=>S.mode=k);
+ opts('modes',MODES,k=>S.mode==k,k=>{S.mode=k;if(k=='yt')S.ans='4'});$('localPlayers').hidden=S.mode=='yt';$('ownPrivacy').hidden=S.mode!='own';
  opts('catRow',CATS,k=>S.cats.includes(k),k=>{S.cats=S.cats.includes(k)?S.cats.filter(x=>x!=k):[...S.cats,k]});
  opts('answers',[['4','Elegir entre 4','El juego dice si acierta. Mejor con niños'],['voz','De viva voz','Lo dice en alto y lo comprobáis']],k=>S.ans==k,k=>S.ans=k);
  opts('rounds',[5,10,15,20].map(n=>[n,n]),k=>S.n==k,k=>S.n=+k);
- $('cats').hidden=!'mix r m l'.split(' ').includes(S.mode);$('humBox').hidden=S.mode!='hum';$('fileBox').hidden=S.mode!='own'&&S.mode!='auto';$('ansBox').hidden=S.mode=='hum'||S.mode=='dj';$('autoNote').hidden=S.mode!='auto';$('webNote').hidden=S.mode!='web';$('djNote').hidden=S.mode!='dj';group();
+ $('cats').hidden=!'mix r m l'.split(' ').includes(S.mode);$('humBox').hidden=S.mode!='hum';$('fileBox').hidden=S.mode!='own'&&S.mode!='auto';$('ansBox').hidden=S.mode=='hum'||S.mode=='dj';$('ytBox').hidden=S.mode!='yt';opts('lists',LISTS,k=>S.list==k,k=>S.list=k);$('linkBox').hidden=S.list!='mia';$('autoNote').hidden=S.mode!='auto';$('webNote').hidden=S.mode!='web';$('djNote').hidden=S.mode!='dj';group();
 }
 $('heroDeck').innerHTML=deck(1);$('mine').value=S.mine;
+$('ylink').value=S.link;$('ylink').oninput=e=>{S.link=e.target.value;save()};
 $('mine').oninput=e=>{S.mine=e.target.value;save()};
 $('players').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
 $('players').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.names.splice(+x,1);setup()}};
@@ -142,13 +148,17 @@ ownView();store(b=>b.getAll()).then(a=>{for(const o of a)if(!own.some(x=>x.id==o
 const SIL='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';/* silencio: desbloquea el sonido en iPhone */
 const show=id=>{for(const x of['setup','game','end','join','guest'])$(x).hidden=x!=id;scrollTo(0,0)};
 function start(){
- wake();player.onerror=player.onloadedmetadata=null;player.dataset.id='';player.src=SIL;player.play().catch(()=>{});
+ wake();anonymousMedia();player.onerror=player.onloadedmetadata=null;player.dataset.id='';player.src=SIL;player.play().catch(()=>{});
  S.names=S.names.map((n,i)=>n.trim()||'Jugador '+(i+1));save();
+ if(S.mode=='yt'){const id=S.list=='mia'?(/[?&]list=([\w-]{10,60})/.exec(S.link)||[])[1]:S.list;
+  if(!WEB){$('msg').textContent='YouTube no funciona en esta vista de prueba: abre el juego desde tu página de GitHub.';return}
+  if(!id){$('msg').textContent='Pega el enlace de una lista de YouTube. Tiene que llevar «list=».';return}
+  if(R.length<2){$('msg').textContent='Para este modo crea un grupo, arriba, y que se unan al menos dos jugadores con su móvil.';return}ytList=id}
  if(S.names.length+R.length<2){$('msg').textContent='Hacen falta al menos dos jugadores.';return}
  try{if(navigator.audioSession)navigator.audioSession.type=S.mode=='dj'?'ambient':'playback'}catch(e){}
  let pool;
  if(S.mode=='own')pool=own;
- else if(S.mode=='dj')pool=[{id:'dj',t:''}];
+ else if(isDj())pool=[{id:'dj',t:''}];
  else if(S.mode=='auto')pool=own.length>=S.n?own:[...own,...[...CANCIONES.filter(s=>s.w),...GRABADAS].map(s=>({...s,id:s.t}))];
  else if(S.mode=='exi')pool=EXITOS.map(s=>({...s,id:s.t}));
  else if(S.mode=='web')pool=[...CANCIONES.filter(s=>s.w),...GRABADAS].map(s=>({...s,id:s.t}));
@@ -156,11 +166,42 @@ function start(){
  else pool=CANCIONES.filter(s=>S.cats.includes(s.c)&&(s.n||S.mode=='mix'||S.mode=='l')).map(s=>({...s,id:s.t}));
  if(!pool.length){$('msg').textContent=S.mode=='own'?'Elige primero alguna canción de tu móvil.':'Elige al menos un tipo de canciones.';return}
  const fresh=shuf(pool.filter(s=>!seen.includes(s.id))),old=shuf(pool.filter(s=>seen.includes(s.id)));
- const names=[...S.names,...R.map(x=>x.name)];R.forEach((x,i)=>x.i=S.names.length+i);awake();
+ const loc=S.mode=='yt'?[]:S.names,names=[...loc,...R.map(x=>x.name)];R.forEach((x,i)=>x.i=loc.length+i);awake();
  G={pool,names,list:[...fresh,...old],i:-1,sc:names.map(()=>0),out:[],st:'',tok:0,timers:[]};
- G.total=S.mode=='hum'||S.mode=='dj'?S.n:Math.min(S.n,pool.length);
+ G.total=S.mode=='hum'||isDj()?S.n:Math.min(S.n,pool.length);
  if(S.mode=='auto'){const l=G.list,o=[...l.filter(s=>s.url),...l.filter(s=>!s.url)];G.list=[...shuf(o.slice(0,G.total)),...o.slice(G.total)]}
- show('game');next();
+ show('game');$('game').classList.toggle('yt-host',S.mode=='yt');$('hostNote').hidden=S.mode!='yt';$('yt').hidden=S.mode!='yt';S.mode=='yt'?ytStart():next();
+}
+/* YouTube: reproductor oficial incrustado, siempre visible y sin nada encima, como piden sus normas */
+let Y=null,ytList='',ytIds=[],ytFor='';
+const ytLib=()=>new Promise((ok,ko)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const e=document.createElement('script');e.src='https://www.youtube.com/iframe_api';e.onerror=()=>{e.remove();ko()};document.head.append(e);setTimeout(ko,12000)});
+const ytMsg=(a,b)=>{G.st='wait';stage(`<h2>${a}</h2><p>${b||''}</p>`);buzzers()};
+const ytFail=t=>{step();G.st='wait';stage(`<h2>${t}</h2><p>Prueba con otra lista o con otro modo.</p>`);buzzers()};
+async function ytStart(){
+ const g=G;ytMsg('Conectando con YouTube…');
+ try{await ytLib()}catch(e){if(G===g)ytFail('No se ha podido conectar con YouTube');return}
+ if(G!==g)return;
+ const cue=()=>{ytIds=[];ytFor='';Y.cuePlaylist({listType:'playlist',list:ytList});later(()=>{if(!ytIds.length)ytFail('No se ha podido abrir la lista')},12000)};
+ if(Y&&Y.cuePlaylist){if(ytFor==ytList&&ytIds.length)return ytReady();return cue()}
+ Y=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>G&&cue(),onStateChange:ytState,onError:()=>{if(!G||S.mode!='yt'||!G.yw)return;if(++G.bad>25)return ytFail('YouTube no deja reproducir aquí estas canciones');ytLoad()}}});
+}
+function ytState(e){
+ if(!G||S.mode!='yt')return;
+ if(!ytFor){const l=Y.getPlaylist&&Y.getPlaylist();if(l&&l.length){ytFor=ytList;ytIds=[...l];const f=shuf(l.filter(x=>!seen.includes(x))),o=shuf(l.filter(x=>seen.includes(x)));G.q=[...f,...o];step();ytKin();ytReady()}return}
+ if(e.data==1&&G.yw){G.yw=0;G.bad=0;const d=Y.getVideoData?Y.getVideoData():{};const t=clean(d.title||'')||ytNames[G.vid];if(!t&&S.ans=='4'&&++G.nt<8)return ytLoad();if(t)ytNames[G.vid]=t;ytKin();G.song={id:G.vid,t:t||'Título no disponible'};G.hint='o';G.sk=0;hintOn()}
+ else if(e.data==1&&(G.st=='answer'||G.st=='wait'))Y.pauseVideo();
+ else if(e.data==0&&G.st=='open')reveal(-1,'Nadie la sabía');
+}
+/* títulos falsos: otras canciones de la misma lista; si no llegan, de las ya oídas o de los éxitos del juego */
+const ytNames={};
+async function ytKin(){const ids=shuf(ytIds.filter(x=>x!=G.vid&&!ytNames[x])).slice(0,5);await Promise.all(ids.map(async x=>{try{const d=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+x))).json();if(d.title)ytNames[x]=clean(d.title)}catch(e){}}))}
+function ytFour(){const l=[...shuf(ytIds.filter(x=>x!=G.vid&&ytNames[x]).map(x=>ytNames[x])),...shuf(FAMOSAS.filter(x=>!/Canción popular|Pasodoble/.test(x))).map(x=>x.split(' – ').reverse().join(' - '))],o=[];for(const t of l)if(t!=G.song.t&&!o.includes(t)&&o.push(t)==3)break;return shuf([G.song,...o.map(t=>({t}))])}
+const ytReady=()=>{G.st='wait';stage(S.ans=='4'?'<h2>Todo listo</h2><p>Deja este dispositivo como reproductor del anfitrión. Los jugadores solo necesitan sus móviles: las opciones aparecen únicamente al que pulsa primero.</p><button class="btn red" data-a="next">Que suene la música</button>':'<h2>Todo listo</h2><p>El anfitrión comprueba las respuestas en esta pantalla. Los jugadores no ven el vídeo en sus móviles.</p><button class="btn red" data-a="next">Que suene la música</button>');buzzers()};
+function ytNext(){G.bad=0;G.nt=0;ytLoad()}
+function ytLoad(){
+ step();if(!G.q||!G.q.length)G.q=shuf(ytIds);G.vid=G.q.shift();seen=seen.filter(x=>x!=G.vid);seen.push(G.vid);save();G.yw=1;
+ ytMsg('Buscando una canción…');Y.loadVideoById({videoId:G.vid,startSeconds:40+Math.random()*25|0});
+ later(()=>{if(G.yw)stage('<h2>Pulsa el botón de reproducir del vídeo</h2><p>El móvil lo pide la primera vez. Si hay un anuncio, espera a que termine.</p><button class="btn soft" data-a="skip">Probar otra canción</button>')},4500);
 }
 function dj(){step();G.st='open';G.who=-1;stage(`${deck(1)}<h2>Poned la siguiente canción</h2><p>Que suene al azar en vuestra app de música, sin mirar el título.</p><button class="btn soft" data-a="give">Nadie la sabe</button>`);buzzers()}
 /* grabaciones libres: busca en Wikimedia Commons y elige una al azar */
@@ -187,6 +228,7 @@ function next(){
  $('count').textContent=`Canción ${G.i+1} de ${G.total}`;
  if(S.mode=='hum'){G.sing=G.i%G.names.length;G.out=[G.sing];return pass()}
  if(S.mode=='dj'){G.hint='o';return dj()}
+ if(S.mode=='yt')return ytNext();
  if(S.mode=='web')return seek();
  if(S.mode=='exi'){G.hint='h1';return hintOn()}
  if(S.mode=='auto'){if(!G.song.url)return seek();G.hint='o';return hintOn()}
@@ -198,27 +240,29 @@ function buzzers(){
  $('buzz').style.gridTemplateColumns=`repeat(${odd?3:c},minmax(0,1fr))`;
  $('buzz').innerHTML=G.names.map((x,i)=>`<button class="bz ${G.out.includes(i)?'out':''} ${G.who==i?'on':''}" data-i="${i}" ${G.st!='open'||G.out.includes(i)?'aria-disabled="true"':''} style="--c:${COL[i][0]};--t:${COL[i][1]}">${face(i)}<b>${esc(x)}</b><span>${G.sc[i]} ${G.sc[i]==1?'punto':'puntos'}</span></button>`).join('');push();
 }
-const isAuto=()=>S.mode=='auto'||S.mode=='exi';
+const isAuto=()=>S.mode=='auto'||S.mode=='yt'||S.mode=='exi';
 const pts=()=>S.mode=='hum'?2:G.hint=='o'?2:G.hint=='o2'?1:PTS[G.hint];
 const val=()=>`${pts()} ${pts()==1?'punto':'puntos'}`;
 function stage(h){$('stage').innerHTML=h;$('stage').scrollTop=0}
 function hintOn(){
  step();G.st='open';G.who=-1;hush();const s=G.song,h=G.hint;
  const more={r:['m','Poner la melodía'],m:['l',s.l?'Ver la letra':'Dar una pista'],o:['o2','Poner otro trozo'],h1:['h2','Otra pista'],h2:['h3','La pista fácil']}[h];
- const acts=`<div class="row"><button class="btn" data-a="again">${h=='l'?'Leer en voz alta':h[0]=='h'?'Volver a leer':'Repetir'}</button>${more?`<button class="btn soft" data-a="more">${more[1]}</button>`:''}<button class="btn soft" data-a="give">Nadie la sabe</button></div>`;
+ const acts=`<div class="row">${S.mode=='yt'?'':`<button class="btn" data-a="again">${h=='l'?'Leer en voz alta':h[0]=='h'?'Volver a leer':'Repetir'}</button>`}${more?`<button class="btn soft" data-a="more">${more[1]}</button>`:''}<button class="btn soft" data-a="give">Nadie la sabe</button></div>`;
  const T={r:'¿Qué canción lleva este ritmo?',m:'¿Qué melodía es?',o:'¿Qué canción es?',o2:'¿Y ahora?'};
  if(h[0]=='h')stage(`<p><b>¿Qué éxito es? Vale ${val()}</b></p><div class="verse">${s.h.slice(0,+h[1]).map((x,i)=>`<div class="${i==h[1]-1?'w':''}" style="${i<h[1]-1?'font-size:.62em;opacity:.75;margin-bottom:8px':''}">${esc(x)}</div>`).join('')}</div>${acts}`);
  else if(h=='l')stage(`<p><b>${s.l?'¿De qué canción es esta letra?':'¿Qué música es?'} Vale ${val()}</b></p><div class="verse">${esc(s.l||s.p).split(' ').map((w,i)=>`<span class="w" style="animation-delay:${i*.4}s">${w}</span>`).join(' ')}</div>${acts}`);
- else stage(deck(1)+`<h2>${T[h]}</h2><p><b>Vale ${val()}</b></p>`+acts);
+ else stage((S.mode=='yt'?'':deck(1))+`<h2>${T[h]}</h2><p><b>Vale ${val()}</b></p>`+acts);
  buzzers();sound();
 }
 function sound(){
- const h=G.hint,s=G.song;if(isAuto())later(()=>MORE[h]&&(h!='m'||s.l||s.p)?ACT.more():reveal(-1,'Nadie la sabía'),h[0]=='h'||h=='l'?16000:h=='o'?22000:28000);
+ const h=G.hint,s=G.song;
+ if(S.mode=='yt'){if(h=='o2'&&!G.sk){G.sk=1;const D=Y.getDuration()||0,c=Y.getCurrentTime()||0;Y.seekTo(D>c+80?c+50:Math.max(0,c-70),true)}Y.playVideo();return later(()=>h=='o'?ACT.more():reveal(-1,'Nadie la sabía'),25000)}
+ if(isAuto())later(()=>MORE[h]&&(h!='m'||s.l||s.p)?ACT.more():reveal(-1,'Nadie la sabía'),h[0]=='h'||h=='l'?16000:h=='o'?22000:28000);
  if(h[0]=='h'||(h=='l'&&isAuto()))speak();
  const d=$('stage').querySelector('.deck');
  if(h=='r'||h=='m'){const sec=playSong(s,h);d.classList.add('spin');later(()=>{if(G.st=='open')d.classList.remove('spin')},sec*1000+300)}
  else if(h[0]=='o'){
-  const k=G.tok;player.onerror=()=>{if(G&&G.tok==k)stage(`<h2>Este archivo no se puede reproducir</h2><p>${esc(s.t)}</p><button class="btn red" data-a="next">Siguiente canción</button>`)};
+  const k=G.tok;player.onerror=()=>{if(G&&G.tok==k)stage(`<h2>Este archivo no se puede reproducir</h2><button class="btn red" data-a="next">Siguiente canción</button>`)};
   const at=()=>{if(!G||G.tok!=k||G.st!='open')return;const D=isFinite(player.duration)?player.duration:0;try{player.currentTime=D>40?D*(s.lic!=null?(h=='o'?0:.4):(h=='o'?.3:.12)+Math.random()*.1):0}catch(e){}player.play().catch(()=>{});d&&d.classList.add('spin')};
   if(player.dataset.id!=s.url){player.dataset.id=s.url;player.src=s.url;player.onloadedmetadata=at;player.load()}else at();
   later(()=>{if(G.st=='open'){player.pause();d.classList.remove('spin')}},h=='o'?15000:22000)}
@@ -230,17 +274,17 @@ function peek(){if(far(G.sing))return pass();G.st='pass';stage(`<p>${esc(G.names
 function hum(keep){step();G.st='open';G.who=-1;const now=Date.now();if(!keep)G.until=now+60000;const left=Math.max(1000,G.until-now);
  stage(`${deck(1)}<h2>${esc(G.names[G.sing])} tararea</h2><p>Quien acierte gana 2 puntos y ${esc(G.names[G.sing])}, 1.</p><div class="time"><i style="animation-duration:${left}ms"></i></div><button class="btn soft" data-a="give">Nadie la sabe</button>`);buzzers();later(()=>reveal(-1,'Se acabó el tiempo'),left)}
 function buzz(i){
- if(!G||G.st!='open'||G.out.includes(i))return;
+ if(!G||G.st!='open'||G.out.includes(i)||(S.mode=='yt'&&!far(i)))return;
  step();hush();G.st='answer';G.who=i;if(G.until)G.left=G.until-Date.now();jingle([['C5','G5'],['E5','C6'],['G4','D5'],['A4','E5'],['F5','C5'],['D5','A5'],['B4','E5'],['G5','E5']][i],.09);
  if(navigator.vibrate)navigator.vibrate(60);
  const nm=esc(G.names[i]);let h,sec=12;
- if(S.mode=='dj')h=`<p>Di la canción en voz alta y mirad el título en la app de música.</p><div class="row"><button class="btn red" data-a="ok">Ha acertado</button><button class="btn soft" data-a="ko">No es esa</button></div>`;
+ if(judge())h=`<p>${S.mode=='yt'?'Que diga la canción en voz alta. El título está en el vídeo.':'Di la canción en voz alta y mirad el título en la app de música.'}</p><div class="row"><button class="btn red" data-a="ok">Ha acertado</button><button class="btn soft" data-a="ko">No es esa</button></div>`;
  else if(S.mode=='hum')h=`<p>${esc(G.names[G.sing])}, ¿es correcta?</p><div class="row"><button class="btn red" data-a="ok">Sí, acierta</button><button class="btn soft" data-a="ko">No es esa</button></div>`;
- else if(S.ans=='4'&&G.pool.length>=4){if(!G.four||G.fourFor!=G.i){const kin=shuf(G.pool.filter(s=>s.t!=G.song.t)).sort((a,b)=>(b.c==G.song.c)-(a.c==G.song.c)).slice(0,3);G.four=shuf([G.song,...kin]);G.fourFor=G.i;G.dead=[]}
-  h=`<div class="four">${G.four.map((s,k)=>`<button data-o="${k}" ${G.dead.includes(k)?'disabled style="opacity:.35;text-decoration:line-through"':''}>${esc(s.t)}</button>`).join('')}</div>`}
+ else if(S.ans=='4'&&(S.mode=='yt'||G.pool.length>=4)){if(S.mode=='yt'){if(!G.four||G.fourFor!=G.i){G.four=ytFour();G.fourFor=G.i;G.dead=[]}}else if(!G.four||G.fourFor!=G.i){const kin=shuf(G.pool.filter(s=>s.t!=G.song.t)).sort((a,b)=>(b.c==G.song.c)-(a.c==G.song.c)).slice(0,3);G.four=shuf([G.song,...kin]);G.fourFor=G.i;G.dead=[]}
+  h=S.mode=='yt'?'<p>Las cuatro opciones se han enviado solo al móvil de quien ha pulsado.</p>':`<div class="four">${G.four.map((s,k)=>`<button data-o="${k}" ${G.dead.includes(k)?'disabled style="opacity:.35;text-decoration:line-through"':''}>${esc(s.t)}</button>`).join('')}</div>`}
  else{h=`<p>Dilo en voz alta antes de que se acabe el tiempo.</p><div class="row"><button class="btn red" data-a="check">Comprobar</button><button class="btn soft" data-a="ko">No lo sabe</button></div>`}
  stage(`<h2>¡${nm}, responde!</h2><div class="time"><i style="animation-duration:${sec}s"></i></div>${h}`);buzzers();
- if(S.mode!='hum'&&S.mode!='dj')later(()=>miss(),sec*1000);
+ if(S.mode!='hum'&&!judge())later(()=>miss(),sec*1000);
 }
 function miss(){
  step();jingle(['E4','C4','G3'],.16);G.out.push(G.who);const nm=esc(G.names[G.who]);G.who=-1;
@@ -249,12 +293,12 @@ function miss(){
  later(()=>S.mode=='hum'?(G.until=Date.now()+Math.max(10000,G.left),hum(1)):S.mode=='dj'?dj():hintOn(),1500);
 }
 function reveal(w,txt){
- step();hush();G.st='done';G.who=w;G.txt=txt||'';const p=pts();
+ step();hush();G.st='done';G.who=w;G.txt=txt||'';if(S.mode=='yt')Y.playVideo();const p=pts();
  if(w>=0){G.sc[w]+=p;if(S.mode=='hum')G.sc[G.sing]++;jingle(['C5','E5','G5','C6']);confetti()}
  stage(`${w>=0?`<h2>¡${esc(G.names[w])} gana ${val()}!</h2>`:`<h2>${txt}</h2>`}${G.song.t?`<p>La canción era</p><div class="verse">${esc(G.song.t)}</div>`:''}${G.song.lic?`<p style="font-size:14px">Grabación: ${esc(G.song.by||'autor en la ficha')}, ${esc(G.song.lic)}. ${G.song.page?`<a href="${esc(G.song.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`:'Wikimedia Commons'}</p>`:''}<div class="row">${G.song.n?'<button class="btn soft" data-a="listen">Escucharla</button>':G.song.url?'<button class="btn soft" data-a="listen">Escucharla</button>':''}<button class="btn red" data-a="next">${G.i+1<G.total?'Siguiente canción':'Ver quién gana'}</button></div>${isAuto()?`<p>${G.i+1<G.total?'La siguiente sale sola en unos segundos.':'Ahora sale el resultado.'}</p>`:''}`);buzzers();
  if(isAuto())later(next,7000);
 }
-const ACT={again(){if(G.hint=='l'||G.hint[0]=='h')return speak();const h=G.hint;step();G.st='open';hush();sound()},
+const ACT={skip(){ytLoad()},again(){if(G.hint=='l'||G.hint[0]=='h')return speak();const h=G.hint;step();G.st='open';hush();sound()},
  more(){G.hint=MORE[G.hint];hintOn()},give(){reveal(-1,'Nadie la sabía')},next,peek,hum(){hum()},
  swap(){const a=G.pool.filter(s=>s.id!=G.song.id);if(a.length)G.song=a[Math.random()*a.length|0];seen.push(G.song.id);save();peek()},
  check(){step();G.st='judge';stage(`<p>La canción era</p><div class="verse">${esc(G.song.t)}</div><h2>¿Ha acertado ${esc(G.names[G.who])}?</h2><div class="row"><button class="btn red" data-a="ok">Sí</button><button class="btn soft" data-a="bad">No</button></div>`)},
@@ -264,7 +308,7 @@ $('stage').onclick=e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.
 function choose(k){if(!G||G.st!='answer'||!G.four||G.fourFor!=G.i||!G.four[k]||G.dead.includes(k))return;if(G.four[k].t==G.song.t)reveal(G.who);else{G.dead.push(k);miss()}}
 $('buzz').addEventListener('pointerdown',e=>{const b=e.target.closest('.bz');if(b){e.preventDefault();if(!far(+b.dataset.i))buzz(+b.dataset.i)}});
 $('buzz').addEventListener('click',e=>{const b=e.target.closest('.bz');if(b&&e.detail===0)buzz(+b.dataset.i)});
-addEventListener('keydown',e=>{if(G&&!$('game').hidden&&!e.repeat&&/^[1-8]$/.test(e.key)&&+e.key<=G.names.length)buzz(e.key-1)});
+addEventListener('keydown',e=>{if(G&&S.mode!='yt'&&!$('game').hidden&&!e.repeat&&/^[1-8]$/.test(e.key)&&+e.key<=G.names.length)buzz(e.key-1)});
 $('quit').onclick=()=>{if(G.i==0&&!G.sc.some(Boolean)){step();hush();G=null;R.forEach(x=>{x.i=-1;tell(x,{st:'lobby'})});show('setup');setup()}else finish()};
 $('go').onclick=start;
 function finish(){
@@ -282,9 +326,9 @@ let wl;function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLo
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(G||gc))awake()});
 const tell=(x,m)=>{if(x.conn&&x.conn.open)try{x.conn.send(m)}catch(e){}};
 function push(x){if(!G)return;if(!x)return R.forEach(y=>push(y));if(x.i<0)return tell(x,{st:'lobby',late:1});
- const i=x.i,me=G.who==i,m={st:G.st,i,who:G.who>=0?G.names[G.who]:'',me,out:G.out.includes(i),sc:G.sc[i],n:$('count').textContent,hum:S.mode=='hum',sing:S.mode=='hum'?G.names[G.sing]:''};
+ const i=x.i,me=G.who==i,m={st:G.st,i,who:G.who>=0?G.names[G.who]:'',me,out:G.out.includes(i),sc:G.sc[i],n:$('count').textContent,hum:S.mode=='hum',yt:S.mode=='yt',sing:S.mode=='hum'?G.names[G.sing]:''};
  if(G.st=='open'&&S.mode!='hum'&&S.mode!='dj'){if(G.hint=='l')m.verse=G.song.l||G.song.p;if(G.hint[0]=='h')m.verse=G.song.h[G.hint[1]-1]}
- if(G.st=='answer'&&me&&S.mode!='hum'&&S.mode!='dj'&&G.fourFor==G.i&&S.ans=='4')m.four=G.four.map((s,k)=>[s.t,G.dead.includes(k)]);
+ if(G.st=='answer'&&me&&S.mode!='hum'&&!judge()&&G.fourFor==G.i&&S.ans=='4')m.four=G.four.map((s,k)=>[s.t,G.dead.includes(k)]);
  if(S.mode=='hum'&&G.sing==i&&(G.st=='pass'||G.st=='answer'||G.st=='open')){m.isSing=1;m.song=G.song.t}
  if(G.st=='done'){m.song=G.song.t;m.txt=G.txt}
  tell(x,m)}
@@ -336,7 +380,7 @@ function gview(m,name){
  if(m.st=='full')h='<h2>El grupo está lleno</h2><p>Caben 8 jugadores.</p>';
  else if(m.st=='lobby')h=`${deck(1)}<h2>${m.late?'Entras en la próxima partida':'Ya estás en el grupo'}</h2><p>Espera a que empiece. No bloquees el móvil.</p>`;
  else if(m.st=='pass')h=m.isSing?`<p>Tararea esta canción sin decir la letra:</p><div class="verse">${esc(m.song)}</div><div class="row">${B('swap','Cambiar','soft')}${B('hum','Empezar')}</div>`:`<h2>${esc(m.sing)} se prepara para tararear</h2>`;
- else if(m.st=='open')h=m.isSing?`<h2>¡Tararea!</h2><div class="verse">${esc(m.song)}</div>`:m.out?'<h2>Esta ya no te toca</h2><p>Espera a la siguiente canción.</p>':`${m.verse?`<p style="font-size:19px">${esc(m.verse)}</p>`:''}<button class="bz" data-g="b" style="--c:${col[0]};--t:${col[1]}">${face(m.i%8)}<b>¡La sé!</b></button>`;
+ else if(m.st=='open')h=m.isSing?`<h2>¡Tararea!</h2><div class="verse">${esc(m.song)}</div>`:m.out?'<h2>Esta ya no te toca</h2><p>Espera a la siguiente canción.</p>':`${m.yt?'<p>Escucha la música · pulsa si la sabes</p>':''}${m.verse?`<p style="font-size:19px">${esc(m.verse)}</p>`:''}<button class="bz" data-g="b" style="--c:${col[0]};--t:${col[1]}">${face(m.i%8)}<b>¡La sé!</b></button>`;
  else if(m.st=='answer')h=m.isSing?`<h2>¿Acierta ${esc(m.who)}?</h2><div class="verse">${esc(m.song)}</div><div class="row">${B('ok','Sí, acierta')}${B('ko','No es esa','soft')}</div>`:m.me?(m.four?`<h2>¡Responde!</h2><div class="four">${m.four.map(([t,d],k)=>`<button data-k="${+k}" ${d?'disabled style="opacity:.35"':''}>${esc(t)}</button>`).join('')}</div>`:'<h2>¡Dilo en voz alta!</h2>'):`<h2>Responde ${esc(m.who)}</h2>`;
  else if(m.st=='done')h=`${m.me?face(m.i%8,1).replace('<svg','<svg style="width:130px"'):''}<h2>${m.me?'¡Punto para ti!':m.who?'Gana '+esc(m.who):esc(m.txt)}</h2>${m.song?`<div class="verse">${esc(m.song)}</div>`:''}`;
  else if(m.st=='end')h=`<h2>Fin de la partida</h2><div style="width:100%">${m.rank.map(([n,p])=>`<p style="display:flex;justify-content:space-between;background:var(--paper);border-radius:12px;padding:12px 16px;margin:6px 0;font-weight:700"><span>${esc(n)}</span><span>${+p}</span></p>`).join('')}</div>`;
