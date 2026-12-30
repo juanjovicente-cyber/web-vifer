@@ -46,8 +46,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 <h2>Qué suena</h2><div class="pick" id="modes"></div>
 <div id="cats"><h2>Canciones</h2><div class="row" id="catRow"></div></div>
 <div id="humBox"><label for="mine">Añadid vuestras canciones, una por línea</label><textarea id="mine" rows="3" placeholder="Título – Cantante"></textarea></div>
-<div id="fileBox"><label for="files">Elegid canciones guardadas en este móvil</label><input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple><p class="note" id="fileInfo">No salen del móvil. El nombre del archivo será la respuesta, y hay que volver a elegirlas al abrir el juego.</p></div>
-<p class="note" id="autoNote">Nadie tiene que preparar nada. Las canciones cambian solas y, si nadie pulsa, el juego da más pistas. Con internet suenan grabaciones reales de Wikimedia Commons; los éxitos de ahora salen con pistas leídas en voz alta.</p>
+<style>#ownList{list-style:none;margin:10px 0 0;padding:0;max-height:300px;overflow-y:auto}#ownList li{display:flex;gap:6px;margin-bottom:6px}#ownList input{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--paper);padding:0 12px;font-weight:500}#ownList button{width:44px;border:0;background:none;font-size:22px}.up{position:relative;display:inline-flex!important;align-items:center}.up input{position:absolute;inset:0;opacity:0;width:100%}.up:focus-within{outline:3px solid var(--ink);outline-offset:3px}</style>
+<div id="fileBox"><label class="btn soft up">Añadir canciones de este móvil<input type="file" id="files" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple></label><p class="note" id="fileInfo" role="status"></p><ul id="ownList"></ul></div>
+<p class="note" id="autoNote">Las canciones cambian solas y, si nadie pulsa, suena otro trozo. Con internet salen grabaciones reales de clásicos y canciones tradicionales. Si añades canciones tuyas, saldrán primero.</p>
 <p class="note" id="webNote">Son grabaciones libres de clásicos y canciones tradicionales, no éxitos actuales. Si no hay conexión, suena la melodía del juego.</p>
 <p class="note" id="djNote">Poned una lista en modo aleatorio en vuestra app de música, mejor en otro móvil o altavoz. Quien pulsa dice la canción y lo comprobáis en esa app.</p>
 <div id="ansBox"><h2>Cómo se responde</h2><div class="pick" id="answers"></div></div>
@@ -90,7 +91,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const COL=[['#e23a2e','#fff'],['#1769c2','#fff'],['#17804f','#fff'],['#f47fb0','#2b1230'],['#7a3fb0','#fff'],['#fff6dc','#2b1230'],['#0f8c96','#fff'],['#8a4a22','#fff']];
-const MODES=[['auto','Automático','Todo sale solo: música real, melodías y pistas de éxitos'],['mix','Sorpresa','Ritmo, melodía o letra, al azar'],['r','Ritmo','Solo palmadas: 3 puntos'],['m','Melodía','La música sin letra: 2 puntos'],['l','Letra','Un trozo de letra o una pista: 1 punto'],['hum','Tararear','Uno ve un éxito y lo tararea'],['web','Grabaciones reales','Al azar de Wikimedia Commons, gratis y con internet'],['own','Vuestra música','Con canciones de este móvil'],['dj','Con otra app','Ponéis Spotify o YouTube al azar y aquí pulsáis']];
+const MODES=[['auto','Automático','Trocitos de canciones de verdad, sin tocar nada'],['mix','Sorpresa','Ritmo, melodía o letra, al azar'],['r','Ritmo','Solo palmadas: 3 puntos'],['m','Melodía','La música sin letra: 2 puntos'],['l','Letra','Un trozo de letra o una pista: 1 punto'],['hum','Tararear','Uno ve un éxito y lo tararea'],['exi','Éxitos con pistas','Tres pistas habladas de éxitos conocidos, sin música'],['web','Grabaciones reales','Al azar de Wikimedia Commons, gratis y con internet'],['own','Vuestra música','Con canciones de este móvil'],['dj','Con otra app','Ponéis Spotify o YouTube al azar y aquí pulsáis']];
 const CATS=[['inf','Infantiles'],['nav','Navidad'],['cla','Clásica'],['pop','Populares']];
 const PTS={r:3,m:2,l:1,h1:3,h2:2,h3:1},MORE={r:'m',m:'l',o:'o2',h1:'h2',h2:'h3'};
 let S={names:['Mamá','Papá','Peque'],mode:'auto',cats:['inf','nav','cla','pop'],ans:'4',n:10,mine:''},own=[],G=null,seen=[],R=[],room='',peer=null;
@@ -120,14 +121,22 @@ function setup(){
  opts('catRow',CATS,k=>S.cats.includes(k),k=>{S.cats=S.cats.includes(k)?S.cats.filter(x=>x!=k):[...S.cats,k]});
  opts('answers',[['4','Elegir entre 4','El juego dice si acierta. Mejor con niños'],['voz','De viva voz','Lo dice en alto y lo comprobáis']],k=>S.ans==k,k=>S.ans=k);
  opts('rounds',[5,10,15,20].map(n=>[n,n]),k=>S.n==k,k=>S.n=+k);
- $('cats').hidden=!'mix r m l'.split(' ').includes(S.mode);$('humBox').hidden=S.mode!='hum';$('fileBox').hidden=S.mode!='own';$('ansBox').hidden=S.mode=='hum'||S.mode=='dj';$('autoNote').hidden=S.mode!='auto';$('webNote').hidden=S.mode!='web';$('djNote').hidden=S.mode!='dj';group();
+ $('cats').hidden=!'mix r m l'.split(' ').includes(S.mode);$('humBox').hidden=S.mode!='hum';$('fileBox').hidden=S.mode!='own'&&S.mode!='auto';$('ansBox').hidden=S.mode=='hum'||S.mode=='dj';$('autoNote').hidden=S.mode!='auto';$('webNote').hidden=S.mode!='web';$('djNote').hidden=S.mode!='dj';group();
 }
 $('heroDeck').innerHTML=deck(1);$('mine').value=S.mine;
 $('mine').oninput=e=>{S.mine=e.target.value;save()};
 $('players').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
 $('players').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.names.splice(+x,1);setup()}};
 $('addP').onclick=()=>{S.names.push('Jugador '+(S.names.length+1));setup()};
-$('files').onchange=e=>{own.forEach(o=>URL.revokeObjectURL(o.url));own=[...e.target.files].map((f,i)=>({id:'own'+i,t:f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]+/,'').replace(/_/g,' '),url:URL.createObjectURL(f)}));$('fileInfo').textContent=own.length+(own.length==1?' canción lista.':' canciones listas.')+' No salen del móvil.';$('msg').textContent=''};
+/* canciones propias: se guardan en este navegador (IndexedDB) y no salen del móvil */
+const DB=new Promise((ok,ko)=>{try{const q=indexedDB.open('lase',1);q.onupgradeneeded=()=>q.result.createObjectStore('own',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=ko}catch(e){ko(e)}});DB.catch(()=>{});
+const store=async f=>{const t=(await DB).transaction('own','readwrite');const q=f(t.objectStore('own'));return new Promise((ok,ko)=>{t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>ko(t.error)})};
+const clean=n=>n.replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/[([][^)\]]*(official|oficial|video|vídeo|audio|lyric|letra|remaster|\bhd\b|\bhq\b)[^)\]]*[)\]]/gi,'').replace(/^(0\d+[\s.-]+|\d+\s*[.-]\s*)(?=\D)/,'').replace(/\s+/g,' ').trim()||n;
+function ownView(t){$('fileInfo').textContent=t||(own.length?`${own.length} ${own.length==1?'canción guardada':'canciones guardadas'} en este móvil. El título es la respuesta y lo puedes corregir.`:'Solo hay que hacerlo una vez: el juego las recuerda y no salen del móvil.');$('ownList').innerHTML=own.map((o,i)=>`<li><input id="own${i}" aria-label="Título de la canción" value="${esc(o.t)}"><button data-d="${i}" aria-label="Quitar ${esc(o.t)}">×</button></li>`).join('')}
+$('files').onchange=async e=>{const fs=[...e.target.files];$('msg').textContent='';let bad=0;for(const f of fs){const o={id:'own-'+f.name+'-'+f.size,t:clean(f.name)};if(own.some(x=>x.id==o.id))continue;own.push({...o,url:URL.createObjectURL(f)});try{await store(b=>b.put({...o,blob:f}))}catch(x){bad++}}e.target.value='';ownView(bad?'Podéis jugar con ellas ahora, pero no caben todas en la memoria del navegador y habrá que añadirlas otra vez.':'')};
+$('ownList').onchange=async e=>{const o=own[+e.target.id.slice(3)];if(!o||!e.target.value.trim())return ownView();o.t=e.target.value.trim();try{const v=await store(b=>b.get(o.id));if(v)await store(b=>b.put({...v,t:o.t}))}catch(x){}};
+$('ownList').onclick=e=>{const d=e.target.dataset.d;if(d==null)return;const [o]=own.splice(+d,1);URL.revokeObjectURL(o.url);store(b=>b.delete(o.id)).catch(()=>{});ownView()};
+ownView();store(b=>b.getAll()).then(a=>{for(const o of a)if(!own.some(x=>x.id==o.id))own.push({id:o.id,t:o.t,url:URL.createObjectURL(o.blob)});ownView()}).catch(()=>{});
 
 /* --- partida --- */
 const SIL='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';/* silencio: desbloquea el sonido en iPhone */
@@ -140,7 +149,8 @@ function start(){
  let pool;
  if(S.mode=='own')pool=own;
  else if(S.mode=='dj')pool=[{id:'dj',t:''}];
- else if(S.mode=='auto')pool=[...CANCIONES.filter(s=>s.n),...GRABADAS,...EXITOS].map(s=>({...s,id:s.t}));
+ else if(S.mode=='auto')pool=own.length>=S.n?own:[...own,...[...CANCIONES.filter(s=>s.w),...GRABADAS].map(s=>({...s,id:s.t}))];
+ else if(S.mode=='exi')pool=EXITOS.map(s=>({...s,id:s.t}));
  else if(S.mode=='web')pool=[...CANCIONES.filter(s=>s.w),...GRABADAS].map(s=>({...s,id:s.t}));
  else if(S.mode=='hum')pool=[...FAMOSAS,...S.mine.split('\n').map(x=>x.trim()).filter(Boolean)].map(t=>({id:t,t}));
  else pool=CANCIONES.filter(s=>S.cats.includes(s.c)&&(s.n||S.mode=='mix'||S.mode=='l')).map(s=>({...s,id:s.t}));
@@ -148,7 +158,9 @@ function start(){
  const fresh=shuf(pool.filter(s=>!seen.includes(s.id))),old=shuf(pool.filter(s=>seen.includes(s.id)));
  const names=[...S.names,...R.map(x=>x.name)];R.forEach((x,i)=>x.i=S.names.length+i);awake();
  G={pool,names,list:[...fresh,...old],i:-1,sc:names.map(()=>0),out:[],st:'',tok:0,timers:[]};
- G.total=S.mode=='hum'||S.mode=='dj'?S.n:Math.min(S.n,pool.length);show('game');next();
+ G.total=S.mode=='hum'||S.mode=='dj'?S.n:Math.min(S.n,pool.length);
+ if(S.mode=='auto'){const l=G.list,o=[...l.filter(s=>s.url),...l.filter(s=>!s.url)];G.list=[...shuf(o.slice(0,G.total)),...o.slice(G.total)]}
+ show('game');next();
 }
 function dj(){step();G.st='open';G.who=-1;stage(`${deck(1)}<h2>Poned la siguiente canción</h2><p>Que suene al azar en vuestra app de música, sin mirar el título.</p><button class="btn soft" data-a="give">Nadie la sabe</button>`);buzzers()}
 /* grabaciones libres: busca en Wikimedia Commons y elige una al azar */
@@ -161,11 +173,11 @@ async function commons(s){
    const x=v.extmetadata||{},txt=h=>new DOMParser().parseFromString(h||'','text/html').body.textContent.trim().slice(0,80);
    const lic=txt(x.LicenseShortName?.value);if(!/^(public domain|cc0(?: 1\.0)?|pd)$/i.test(lic))continue;
    ok.push({url:new URL(m.src,'https://commons.wikimedia.org').href,by:txt(x.Artist?.value),lic:txt(x.LicenseShortName?.value),page:/^https:\/\/commons\.wikimedia\.org\//.test(v.descriptionurl||'')?v.descriptionurl:''})}
-  return ok.length?ok[Math.random()*ok.length|0]:null}catch(e){return null}finally{clearTimeout(t)}}
+  return ok.length?ok[Math.random()*ok.length|0]:null}catch(e){return undefined}finally{clearTimeout(t)}}
 async function seek(){
  G.st='wait';stage(deck(1)+'<h2>Buscando una grabación…</h2>');buzzers();const k=G.tok,g=G;
- for(let n=0;n<3;n++){const f=await commons(G===g?g.song:{w:['',/^$/]});if(G!==g||g.tok!=k)return;if(f){g.song={...g.song,...f};g.hint='o';return hintOn()}if(S.mode=='auto')break;if(n<2&&g.pool.length>g.total+n)g.song=g.list[g.total+n]}
- if(!g.song.n)g.song=shuf(g.pool.filter(s=>s.n&&!g.list.slice(0,g.total).includes(s)))[0]||shuf(g.pool.filter(s=>s.n))[0];g.hint='m';hintOn();
+ for(let n=0;n<4;n++){const f=g.song.url?{}:g.song.w?await commons(g.song):null;if(G!==g||g.tok!=k)return;if(f){g.song={...g.song,...f};g.hint='o';return hintOn()}if(f===undefined)break;const o=g.list[g.total+(g.x=(g.x||0)+1)-1];if(!o)break;g.song=o}
+ if(!g.song.n||g.used?.includes(g.song.t))g.song=shuf(CANCIONES.filter(s=>s.n&&!g.used?.includes(s.t))).map(s=>({...s,id:s.t}))[0];(g.used=g.used||[]).push(g.song.t);g.hint='m';hintOn();
 }
 const later=(f,ms)=>{const k=G.tok;G.timers.push(setTimeout(()=>{if(G&&G.tok==k)f()},ms))};
 const step=()=>{G.tok++;G.timers.forEach(clearTimeout);G.timers=[]};
@@ -176,7 +188,8 @@ function next(){
  if(S.mode=='hum'){G.sing=G.i%G.names.length;G.out=[G.sing];return pass()}
  if(S.mode=='dj'){G.hint='o';return dj()}
  if(S.mode=='web')return seek();
- if(S.mode=='auto'){G.hold=0;if(G.song.h){G.hint='h1';return hintOn()}if(G.song.w)return seek();G.hint='m';return hintOn()}
+ if(S.mode=='exi'){G.hint='h1';return hintOn()}
+ if(S.mode=='auto'){if(!G.song.url)return seek();G.hint='o';return hintOn()}
  if(S.mode=='own')G.hint='o';else{const k=S.mode=='mix'?['r','m','l'][Math.random()*3|0]:S.mode;G.hint=G.song.n?k:'l'}
  G.hold=0;hintOn();
 }
@@ -185,6 +198,7 @@ function buzzers(){
  $('buzz').style.gridTemplateColumns=`repeat(${odd?3:c},minmax(0,1fr))`;
  $('buzz').innerHTML=G.names.map((x,i)=>`<button class="bz ${G.out.includes(i)?'out':''} ${G.who==i?'on':''}" data-i="${i}" ${G.st!='open'||G.out.includes(i)?'aria-disabled="true"':''} style="--c:${COL[i][0]};--t:${COL[i][1]}">${face(i)}<b>${esc(x)}</b><span>${G.sc[i]} ${G.sc[i]==1?'punto':'puntos'}</span></button>`).join('');push();
 }
+const isAuto=()=>S.mode=='auto'||S.mode=='exi';
 const pts=()=>S.mode=='hum'?2:G.hint=='o'?2:G.hint=='o2'?1:PTS[G.hint];
 const val=()=>`${pts()} ${pts()==1?'punto':'puntos'}`;
 function stage(h){$('stage').innerHTML=h;$('stage').scrollTop=0}
@@ -199,15 +213,15 @@ function hintOn(){
  buzzers();sound();
 }
 function sound(){
- const h=G.hint,s=G.song;if(S.mode=='auto')later(()=>MORE[h]&&(h!='m'||s.l||s.p)?ACT.more():reveal(-1,'Nadie la sabía'),h[0]=='h'||h=='l'?16000:27000);
- if(h[0]=='h'||(h=='l'&&S.mode=='auto'))speak();
+ const h=G.hint,s=G.song;if(isAuto())later(()=>MORE[h]&&(h!='m'||s.l||s.p)?ACT.more():reveal(-1,'Nadie la sabía'),h[0]=='h'||h=='l'?16000:h=='o'?22000:28000);
+ if(h[0]=='h'||(h=='l'&&isAuto()))speak();
  const d=$('stage').querySelector('.deck');
  if(h=='r'||h=='m'){const sec=playSong(s,h);d.classList.add('spin');later(()=>{if(G.st=='open')d.classList.remove('spin')},sec*1000+300)}
  else if(h[0]=='o'){
   const k=G.tok;player.onerror=()=>{if(G&&G.tok==k)stage(`<h2>Este archivo no se puede reproducir</h2><p>${esc(s.t)}</p><button class="btn red" data-a="next">Siguiente canción</button>`)};
-  const at=()=>{if(!G||G.tok!=k||G.st!='open')return;const D=isFinite(player.duration)?player.duration:0;try{player.currentTime=D>40?D*(h=='o'?.12:.45):0}catch(e){}player.play().catch(()=>{});d&&d.classList.add('spin')};
+  const at=()=>{if(!G||G.tok!=k||G.st!='open')return;const D=isFinite(player.duration)?player.duration:0;try{player.currentTime=D>40?D*(s.lic!=null?(h=='o'?0:.4):(h=='o'?.3:.12)+Math.random()*.1):0}catch(e){}player.play().catch(()=>{});d&&d.classList.add('spin')};
   if(player.dataset.id!=s.url){player.dataset.id=s.url;player.src=s.url;player.onloadedmetadata=at;player.load()}else at();
-  later(()=>{if(G.st=='open'){player.pause();d.classList.remove('spin')}},25000)}
+  later(()=>{if(G.st=='open'){player.pause();d.classList.remove('spin')}},h=='o'?15000:22000)}
 }
 function speak(){const t=G.hint[0]=='h'?G.song.h[G.hint[1]-1]:G.song.l||G.song.p;if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.9;speechSynthesis.speak(u)}
 const far=i=>R.find(x=>x.i==i&&x.conn&&x.conn.open);
@@ -237,8 +251,8 @@ function miss(){
 function reveal(w,txt){
  step();hush();G.st='done';G.who=w;G.txt=txt||'';const p=pts();
  if(w>=0){G.sc[w]+=p;if(S.mode=='hum')G.sc[G.sing]++;jingle(['C5','E5','G5','C6']);confetti()}
- stage(`${w>=0?`<h2>¡${esc(G.names[w])} gana ${val()}!</h2>`:`<h2>${txt}</h2>`}${G.song.t?`<p>La canción era</p><div class="verse">${esc(G.song.t)}</div>`:''}${G.song.lic?`<p style="font-size:14px">Grabación: ${esc(G.song.by||'autor en la ficha')}, ${esc(G.song.lic)}. ${G.song.page?`<a href="${esc(G.song.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`:'Wikimedia Commons'}</p>`:''}<div class="row">${G.song.n?'<button class="btn soft" data-a="listen">Escucharla</button>':G.song.url?'<button class="btn soft" data-a="listen">Escucharla</button>':''}<button class="btn red" data-a="next">${G.i+1<G.total?'Siguiente canción':'Ver quién gana'}</button></div>${S.mode=='auto'?`<p>${G.i+1<G.total?'La siguiente sale sola en unos segundos.':'Ahora sale el resultado.'}</p>`:''}`);buzzers();
- if(S.mode=='auto')later(next,7000);
+ stage(`${w>=0?`<h2>¡${esc(G.names[w])} gana ${val()}!</h2>`:`<h2>${txt}</h2>`}${G.song.t?`<p>La canción era</p><div class="verse">${esc(G.song.t)}</div>`:''}${G.song.lic?`<p style="font-size:14px">Grabación: ${esc(G.song.by||'autor en la ficha')}, ${esc(G.song.lic)}. ${G.song.page?`<a href="${esc(G.song.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`:'Wikimedia Commons'}</p>`:''}<div class="row">${G.song.n?'<button class="btn soft" data-a="listen">Escucharla</button>':G.song.url?'<button class="btn soft" data-a="listen">Escucharla</button>':''}<button class="btn red" data-a="next">${G.i+1<G.total?'Siguiente canción':'Ver quién gana'}</button></div>${isAuto()?`<p>${G.i+1<G.total?'La siguiente sale sola en unos segundos.':'Ahora sale el resultado.'}</p>`:''}`);buzzers();
+ if(isAuto())later(next,7000);
 }
 const ACT={again(){if(G.hint=='l'||G.hint[0]=='h')return speak();const h=G.hint;step();G.st='open';hush();sound()},
  more(){G.hint=MORE[G.hint];hintOn()},give(){reveal(-1,'Nadie la sabía')},next,peek,hum(){hum()},
@@ -332,6 +346,7 @@ function gview(m,name){
 $('gv').addEventListener('pointerdown',e=>{if(e.target.closest('.bz')){e.preventDefault();send({a:'b'});if(navigator.vibrate)navigator.vibrate(40)}});
 $('gv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)send({a:'o',k:+b.dataset.k});else if(b.dataset.g!='b'||e.detail===0)send({a:b.dataset.g})};
 $('jgo').onclick=enter;$('gout').onclick=()=>{gon=0;if(gp)gp.destroy();gc=null;show('setup');setup()};
+if(!WEB)$('autoNote').textContent='En esta vista de prueba no se puede traer música de internet: añade abajo canciones tuyas o abre el juego desde tu página de GitHub. Si no, solo sonarán melodías.';
 setup();if(/^#[A-Za-z]{4}$/.test(location.hash)){$('jc').value=location.hash.slice(1).toUpperCase();show('join')}
 /* instalable en el móvil cuando está en una web propia (GitHub Pages) */
 if(location.protocol==='https:' || location.hostname==='localhost'){for(const [r,h] of [['manifest','manifest.json'],['apple-touch-icon','icon-192.png'],['icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.append(l)}if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{})}

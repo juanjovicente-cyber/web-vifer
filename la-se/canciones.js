@@ -76,7 +76,18 @@ const GRABADAS=[
 {t:'O sole mio',w:['O sole mio',/sole mio/i]},
 {t:'Habanera de Carmen',w:['Habanera Carmen',/habanera/i]},
 {t:'Cielito lindo',w:['Cielito Lindo',/cielito lindo/i]},
-{t:'Ave María de Schubert',w:['Ave Maria Schubert',/ave maria/i]}
+{t:'Ave María de Schubert',w:['Ave Maria Schubert',/ave maria/i]},
+{t:'Himno de España (Marcha Real)',w:['Marcha Real',/marcha real/i]},
+{t:'Suspiros de España',w:['Suspiros de España',/suspiros de espa/i]},
+{t:'Asturias de Albéniz',w:['Asturias Albeniz',/asturias|leyenda/i]},
+{t:'Recuerdos de la Alhambra',w:['Recuerdos de la Alhambra',/recuerdos de la alhambra/i]},
+{t:'Funiculì, funiculà',w:['Funiculi Funicula',/funicul/i]},
+{t:'Santa Lucía napolitana',w:['Santa Lucia Neapolitan',/santa lucia/i]},
+{t:'La paloma',w:['La Paloma Yradier',/la paloma/i]},
+{t:'Kalinka',w:['Kalinka',/kalinka/i]},
+{t:'Así habló Zaratustra',w:['Also sprach Zarathustra Strauss',/zarathustra/i]},
+{t:'Gymnopédie de Satie',w:['Gymnopedie Satie',/gymnop/i]},
+{t:'Nocturno de Chopin',w:['Chopin Nocturne Op 9 No 2',/nocturne.*(9|e.flat)/i]}
 ];
 /* Modo Tararear: solo títulos. Se pueden añadir o quitar líneas. */
 const FAMOSAS=`La Macarena – Los del Río
@@ -184,7 +195,7 @@ La gallina Turuleca – Los Payasos de la Tele
 Susanita tiene un ratón – Los Payasos de la Tele
 Había una vez un circo – Los Payasos de la Tele`.split('\n');
 
-/* Éxitos conocidos por pistas, para el modo Automático: h = [difícil, media, fácil]. Sin letra ni música. */
+/* Éxitos conocidos por pistas, para el modo «Éxitos con pistas»: h = [difícil, media, fácil]. Sin letra ni música. */
 const EXITOS=[
 ['La Macarena','Es de los noventa y se baila casi sin moverse del sitio.','Un brazo, luego el otro, manos a la cabeza y media vuelta.','La cantan Los del Río.'],
 ['Despacito','Es de 2017 y su vídeo se grabó en un barrio de San Juan de Puerto Rico.','El título pide no tener ninguna prisa.','La canta Luis Fonsi con Daddy Yankee.'],
