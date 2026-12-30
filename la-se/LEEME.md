@@ -10,3 +10,5 @@ Grupos: usan PeerJS (peerjs.min.js, licencia MIT). Hace falta internet para enco
 YouTube: el modo «Éxitos de YouTube» usa el reproductor oficial incrustado (IFrame API), sin clave. No se debe tapar ni ocultar el vídeo ni añadir `Referrer-Policy: no-referrer`. Las listas están en `LISTS`, en index.html.
 
 Modo anfitrión: el vídeo permanece visible en el dispositivo dedicado; los jugadores solo reciben los pulsadores, las opciones cuando les toca y el resultado. Para una partida sin ninguna pantalla de vídeo, usa archivos de audio propios en «Vuestra música».
+
+Catálogo de 2.000 éxitos: selecciona «2.000 éxitos» o «Tararear» y la época. El catálogo incluye únicamente títulos, artistas y año de listas; no contiene audio, letras ni vídeos. Consulta catalogo-fuentes.md.
